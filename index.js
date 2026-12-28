@@ -1,7 +1,13 @@
 // ============================================================
-// EcomModa — Duplicate Order Checker Worker (v2.4.1)
-// skills: worker-builder v3.7.1 · constants v3.1.0 — 24-09-2026
+// EcomModa — Duplicate Order Checker Worker (v2.5.0)
+// skills: worker-builder v3.7.1 · constants v6.5.0 · graphql-helper v3.4.0 — 27-12-2026
 // ============================================================
+//
+// ⚠️ CHANGELOG v2.5.0 (27-12-2026) — ترقية Shopify Admin API 2026-01 → 2026-10 (URL الـ GraphQL بس).
+//   المستندات الأربعة اتأكدت على schema 2026-10 بلا تعديل. فلتر البحث فيه `NOT status:cancelled`
+//   من قبل (2026-10 بيرجّع الملغي و FULFILLMENT_NOT_REQUIRED تحت fulfillment_status:unfulfilled).
+//   `orderUpdate` بيكتب `note` بس — مالوش علاقة بإعادة حساب الضرايب. شكل payload الويبهوك
+//   بيتحدد من نسخة اشتراك الويبهوك مش من هنا — ما اتلمسش.
 //
 // ⚠️ CHANGELOG v2.4.1 (24-09-2026) — الطبقة ٥: الحارس الديناميكي لقيم اللوج
 //   (worker-builder Step 7-ج). §LOG-REG أعلى §SHARED::writeLog — أي (tool,type)
@@ -88,7 +94,7 @@ const TOOL_NAME = 'duplicate_order_check';
 // نسخة الـ Worker — بترجع من ?action=get_config، والواجهة بتقارنها بـ
 // MIN_WORKER_VERSION بتاعتها (Standards #29). أي endpoint أو حقل جديد
 // هنا = رفع الرقم ده + رفع MIN_WORKER_VERSION في index.html في نفس التسليم.
-const WORKER_VERSION = '2.4.1';
+const WORKER_VERSION = '2.5.0';
 
 // الـ path المخصّص لاستقبال الـ Shopify webhook — لازم يطابق الـ `uri`
 // المسجَّل في Webhook Control Center بالظبط (.../webhook)
@@ -455,7 +461,7 @@ async function getAccessToken(env) {
 
 async function shopifyGQL(env, token, query, variables = {}) {
   const resp = await fetch(
-    `https://${env.SHOP_DOMAIN.replace(/\/$/, '')}/admin/api/2026-01/graphql.json`,
+    `https://${env.SHOP_DOMAIN.replace(/\/$/, '')}/admin/api/2026-10/graphql.json`,
     {
       method: 'POST',
       headers: {
