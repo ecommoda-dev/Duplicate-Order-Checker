@@ -6,7 +6,7 @@
 
 **بتعمل إيه:** الـ Worker بيفحص كل أوردر جديد تلقائيًا ويكشف لو فيه أوردر تاني غير منفَّذ بنفس رقم تليفون الشحن في آخر ٩٠ يوم، ويحطّ عليه تاج ونوت. الواجهة **بتعرض سجل الفحص ده وبس**.
 **مين بيستخدمها:** خدمة العملاء · الإدارة
-**الإصدار:** Worker `v2.5.0` · الواجهة `v1.0.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.6.0` · الواجهة `v1.0.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 > 🔴 **الواجهة قراءة فقط بقرار صريح.** مفيش زرار بيعدّل أوردر، ولا بيشغّل الفحص يدويًا، ولا بيمسح صف من السجل. أي طلب يضيف فعل هنا = قرار جديد يتاخد من صاحب الأداة الأول.
 
@@ -23,13 +23,13 @@
 
 | `?action=` | بيعمل إيه |
 |---|---|
-| `get_logs` | صفحة ١٠٠ صف — فلترة وترتيب server-side |
+| `get_logs` | صفحة ١٠٠ صف — فلترة وترتيب server-side (`sortBy` من قايمة بيضاء: `date` · `time` · `employee` · `type` · `orderName` · `notes` · `sortDir` = `asc`/`desc`). الافتراضي `timestamp DESC, id DESC` — كاسر التعادل `id` من v2.6.0 |
 | `get_logs_count` | العدد الكلي المطابق للفلاتر (رقم «النتائج») |
 | `get_logs_export` | التصدير حتى `LOG_EXPORT_MAX` + `cap` · `total` · `truncated` |
 | `get_log_types` | قيم `type` الموجودة فعليًا — بتغذّي فلتر نوع العملية |
 | `get_employees` · `check_employee` · `register_pin` · `verify_employee` · `log_logout` | شاشة الدخول |
 | `get_config` | نسخة الـ Worker — لحارس `MIN_WORKER_VERSION` |
-| `diag` | فحص ذاتي بدون أي كتابة — مافيهوش قيمة أي سر |
+| `diag` | فحص ذاتي بدون أي كتابة — مافيهوش قيمة أي سر. **من v2.6.0** فيه سطرين `تطبيق شوبيفاي (Custom App)` و`شوبيفاي API version` (المطلوب · الفعلي) — نداء OAuth + استعلام قراءة واحد |
 | `POST /webhook` | **مسار مستقل** لاستقبال `orders/create` — قبل بوابة `WORKER_SECRET`. الاشتراك متسجَّل من **Webhook Control Center** (مش من Admin-UI) |
 
 ## D1
@@ -96,19 +96,19 @@ git show <sha>:index.js
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-html-builder | v7.1.0 |
-| ecommoda-worker-builder | v3.7.1 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 27-12-2026 · `index.js` v2.5.0 (ترقية Shopify Admin API 2026-01 → 2026-10) · `index.html` v1.0.0
+آخر مطابقة: 28-12-2026 · `index.js` v2.6.0 (worker-builder v4.6.1) · `index.html` v1.0.0
 🔴 معلّقة: — لا شيء
 
 ## مسائل مفتوحة
 
-1. **شيل الـ fallback على `SHOPIFY_WEBHOOK_SECRET`** — بعد ما كل الصفوف الجديدة تبقى `extra.signedWith = "client_secret"` وويبهوك الـ Admin-UI يتمسح من شوبيفاي: يتشال الـ candidate التاني من `§HELPERS::verifyWebhookSignature`، ويتشال السر من الداشبورد ومن `wrangler.toml`، ويترفع الـ Worker لـ `v2.6.0` (`v2.5.0` راحت لترقية الـ API لـ 2026-10).
+1. **شيل الـ fallback على `SHOPIFY_WEBHOOK_SECRET`** — بعد ما كل الصفوف الجديدة تبقى `extra.signedWith = "client_secret"` وويبهوك الـ Admin-UI يتمسح من شوبيفاي: يتشال الـ candidate التاني من `§HELPERS::verifyWebhookSignature`، ويتشال السر من الداشبورد ومن `wrangler.toml`، ويترفع الـ Worker لـ `v2.7.0` (`v2.5.0` راحت لترقية الـ API لـ 2026-10، و`v2.6.0` لجولة worker-builder v4.6.1).
 2. **`scan_capped` مش مسجّلة في `ecommoda-constants` §7** — الجدول هناك بيقول ٤ قيم للأداة دي (`checked_clear` · `duplicate_found` · `hmac_failed` · `skipped`)، والكود المنشور بيكتب `scan_capped` كمان من قبل النقل. **مخالفة موروثة لـ Rule 7، مش ناتجة عن التعديل ده** — تتسجّل في §7 عند أول تحديث للثوابت.
 3. **تسجيل `login`/`logout`** — الواجهة الجديدة فيها شاشة دخول، والأداة مابتسجّلش الدخول في D1 (القيمتين مش مسجّلتين في §7). لو اتقرر تسجيله: تتسجّل القيمتين في §7 **الأول**، وبعدين يترجّع `writeLog` في `§AUTH` ويترفع `WORKER_VERSION`.
 
-آخر تحديث: 27-12-2026
+آخر تحديث: 28-12-2026 — v2.6.0 (worker-builder v4.6.1: حارس `WORKER_SECRET` الغايب قبل الـ Bearer — مسار `/webhook` ما اتلمسش · `OAUTH_MAX_ATTEMPTS` · `extensions.cost` · سطرين التطبيق والإصدار في `diag` · كاسر تعادل `id` في ترتيب السجل · التشيك v3.2)
 
 </div>
