@@ -2,13 +2,23 @@
 
 # Duplicate Order Checker (`Duplicate-Order-Checker`)
 
-![version](https://img.shields.io/badge/version-v1.0.0-blue)
+![version](https://img.shields.io/badge/version-v1.1.0-blue)
 
 **بتعمل إيه:** الـ Worker بيفحص كل أوردر جديد تلقائيًا ويكشف لو فيه أوردر تاني غير منفَّذ بنفس رقم تليفون الشحن في آخر ٩٠ يوم، ويحطّ عليه تاج ونوت. الواجهة **بتعرض سجل الفحص ده وبس**.
 **مين بيستخدمها:** خدمة العملاء · الإدارة
-**الإصدار:** Worker `v2.6.0` · الواجهة `v1.0.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.6.0` · الواجهة `v1.1.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 > 🔴 **الواجهة قراءة فقط بقرار صريح.** مفيش زرار بيعدّل أوردر، ولا بيشغّل الفحص يدويًا، ولا بيمسح صف من السجل. أي طلب يضيف فعل هنا = قرار جديد يتاخد من صاحب الأداة الأول.
+
+## الواجهة v1.1.0 — مطابقة `ecommoda-html-builder` v10.7.0 (28-12-2026)
+
+> صفر تعديل Worker · صفر `MIN_WORKER_VERSION` (لسه `2.3.0`) · صفر قيمة D1. الواجهة لسه قراءة بس.
+
+- **محرّك الجدول: `EcoTable` v1.0.0 (وضع server)** — بدل قسم الفلاتر القديم والجدول المكتوب بالإيد. نفس باراميترات `get_logs`/`get_logs_count` بالحرف (`types` · `employees` CSV · `search` · `dateFrom/dateTo` · `sortBy/sortDir` · `limit/offset`). الترتيب على مفاتيح `LOG_SORT_COLUMNS` (`date` · `time` · `type` · `orderName` · `employee` · `notes`)، و«الأوردرات المكررة» و«صفحات مفحوصة» من غير قمع ولا ترتيب (الـ Worker مابيفلترهمش). التصدير بـ`logTable.params()`. تلميح «فلتر الموظف = صفر» بقى بانر فوق الجدول.
+- **الدخول (#58/#59):** «اختيار سريع» (مفتاح `duplicate_order_check_recent_users` مشتق من `LS_SECRET`) · شيل `.login-desc` و`#pinLabel` · «الرقم السري» بدل PIN · `setLoginBusy` حوالين `get_employees` و`check_employee` · الرسالة بعد `renderLoginMode` · فحص التطابق جوّه القفل.
+- **الخروج التلقائي (#52)** بعد 60 دقيقة + الخروج اليدوي من غير `confirm`. لسه **مفيش** نداء `log_logout` (القيمة مش مسجّلة للأداة — «مسائل مفتوحة» ٣).
+- **فحص النظام (#55)** بالعرض الموحّد + نسخة الـ Worker كسطر معلومة · نافذة الإعدادات بارتفاع محدود وجسم بيتمرر (#54) · `--text-secondary`/`--text-muted` = `#4b5563` (#48).
+- ⚠️ `checkTables()` (Playwright) ما اتشغّلش — مفيش متصفح في بيئة التمريرة. اللي اتشغّل: Step 9 · `css-check` ✅ · `js-undef-check` ✅ · `node --check` · `sync --check` ✅ · فحص jsdom بـ Worker وهمي (دخول · فلتر · ترتيب · تصدير · خروج يدوي وتلقائي — صفر أخطاء).
 
 ## الروابط
 
@@ -95,12 +105,12 @@ git show <sha>:index.js
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-html-builder | v7.1.0 |
+| ecommoda-html-builder | v10.7.0 |
 | ecommoda-worker-builder | v4.6.1 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 28-12-2026 · `index.js` v2.6.0 (worker-builder v4.6.1) · `index.html` v1.0.0
+آخر مطابقة: 28-12-2026 · `index.js` v2.6.0 (worker-builder v4.6.1) · `index.html` v1.1.0 (html-builder v10.7.0 · محرّك الجدول `EcoTable` v1.0.0)
 🔴 معلّقة: — لا شيء
 
 ## مسائل مفتوحة
